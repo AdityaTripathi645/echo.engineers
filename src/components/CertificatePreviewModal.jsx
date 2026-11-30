@@ -122,15 +122,13 @@ const CERTIFICATE_LAYOUTS = {
     qrSize: 160,
   },
 
-  // Judge certificate: three-line information block.
+  // Judge certificate: name and combined designation / affiliation block.
   judge: {
-    nameY: 340,
+    nameY: 350,
     nameFontSize: 58,
     nameMaxWidth: 0.75,
-    designationY: 385,
-    designationFontSize: 27,
-    affiliationY: 425,
-    affiliationFontSize: 25,
+    detailsY: 390,
+    detailsFontSize: 25,
     infoY: 770,
     infoColumns: [364, 700, 1050],
     infoWidth: 250,
@@ -332,6 +330,10 @@ export default function CertificatePreviewModal({
         const designation = getValue("Designation", "designation");
 
         const affiliation = getValue("Affiliation", "affiliation");
+        const judgeDetails = [designation, affiliation]
+          .map((value) => String(value || "").trim())
+          .filter(Boolean)
+          .join(" @ ");
 
         const eventName = getValue("Event", "event") || "Event Name";
 
@@ -410,21 +412,8 @@ export default function CertificatePreviewModal({
             "italic",
           );
 
-          // Judge designation.
-          drawJudgeText(
-            designation,
-            layout.designationY,
-            layout.designationFontSize,
-            18,
-          );
-
-          // Judge company / university affiliation.
-          drawJudgeText(
-            affiliation,
-            layout.affiliationY,
-            layout.affiliationFontSize,
-            16,
-          );
+          // Keep the designation and affiliation on one fitted line.
+          drawJudgeText(judgeDetails, layout.detailsY, layout.detailsFontSize);
         } else {
           // Original rendering for all other certificates.
           ctx.font = `italic bold ${
