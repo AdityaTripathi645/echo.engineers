@@ -21,7 +21,7 @@ function CopyButton({ text, label }) {
 export default function CertificateResult({ certificate }) {
   const [showModal, setShowModal] = useState(false);
 
-  const baseUrl = "https://echo-engineers.vercel.app";
+  const baseUrl = "https://echoengineers.in";
 
   if (certificate === null) {
     return (
@@ -163,7 +163,7 @@ export default function CertificateResult({ certificate }) {
                   ISSUED BY
                 </div>
                 <div className="font-medium text-slate-700 dark:text-slate-200">
-                  Echo Engineers - GFG Student Chapter
+                  Echo Engineers
                 </div>
               </div>
               <div className="border-b border-slate-200 dark:border-slate-600 pb-2">

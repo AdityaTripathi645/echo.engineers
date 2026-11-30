@@ -1,6 +1,166 @@
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
+
 import templateImg from "../assets/template.jpeg";
+
+import winnerImg from "../assets/certificates/winner.jpeg";
+import firstRunnerUpImg from "../assets/certificates/1st runner up.jpeg";
+import secondRunnerUpImg from "../assets/certificates/2nd runner up.jpeg";
+import participationImg from "../assets/certificates/participation.jpeg";
+import offlineParticipationImg from "../assets/certificates/offline round participation.jpeg";
+import judgeImg from "../assets/certificates/judge.jpeg";
+import volunteerImg from "../assets/certificates/volunteer.jpeg";
+// All positions below use a common reference size of 1400 x 990.
+// Each certificate scales these coordinates to its own actual image size.
+//
+// You can adjust one template without affecting the others.
+
+const CERTIFICATE_LAYOUTS = {
+  winner: {
+    nameY: 360,
+    nameFontSize: 80,
+    nameMaxWidth: 0.75,
+    underlineY: 396,
+    underlinePadding: 20,
+    dotsY: 402,
+    dotOffset: 30,
+    dotRadius: 4,
+    infoY: 770,
+    infoColumns: [364, 700, 1050],
+    infoWidth: 250,
+    infoFontSize: 22,
+    qrX: 1195,
+    qrY: 440,
+    qrSize: 160,
+  },
+
+  firstRunnerUp: {
+    nameY: 360,
+    nameFontSize: 80,
+    nameMaxWidth: 0.75,
+    underlineY: 396,
+    underlinePadding: 20,
+    dotsY: 402,
+    dotOffset: 30,
+    dotRadius: 4,
+    infoY: 760,
+    infoColumns: [364, 700, 1046],
+    infoWidth: 250,
+    infoFontSize: 22,
+    qrX: 1195,
+    qrY: 440,
+    qrSize: 160,
+  },
+
+  secondRunnerUp: {
+    nameY: 360,
+    nameFontSize: 80,
+    nameMaxWidth: 0.75,
+    underlineY: 396,
+    underlinePadding: 20,
+    dotsY: 402,
+    dotOffset: 30,
+    dotRadius: 4,
+    infoY: 770,
+    infoColumns: [364, 700, 1046],
+    infoWidth: 250,
+    infoFontSize: 22,
+    qrX: 1195,
+    qrY: 440,
+    qrSize: 160,
+  },
+
+  onlineParticipation: {
+    nameY: 400,
+    nameFontSize: 80,
+    nameMaxWidth: 0.75,
+    underlineY: 396,
+    underlinePadding: 20,
+    dotsY: 402,
+    dotOffset: 30,
+    dotRadius: 4,
+    infoY: 750,
+    infoColumns: [364, 700, 1036],
+    infoWidth: 250,
+    infoFontSize: 22,
+    qrX: 1195,
+    qrY: 440,
+    qrSize: 160,
+  },
+
+  offlineParticipation: {
+    nameY: 400,
+    nameFontSize: 80,
+    nameMaxWidth: 0.75,
+    underlineY: 396,
+    underlinePadding: 20,
+    dotsY: 402,
+    dotOffset: 30,
+    dotRadius: 4,
+    infoY: 750,
+    infoColumns: [364, 700, 1036],
+    infoWidth: 250,
+    infoFontSize: 22,
+    qrX: 1195,
+    qrY: 440,
+    qrSize: 160,
+  },
+
+  // Original AI Vibe Quiz certificate layout.
+  default: {
+    nameY: 360,
+    nameFontSize: 80,
+    nameMaxWidth: 0.75,
+    underlineY: 396,
+    underlinePadding: 20,
+    dotsY: 402,
+    dotOffset: 30,
+    dotRadius: 4,
+    infoY: 770,
+    infoColumns: [364, 700, 1036],
+    infoWidth: 250,
+    infoFontSize: 22,
+    qrX: 1195,
+    qrY: 440,
+    qrSize: 160,
+  },
+
+  judge: {
+    nameY: 360,
+    nameFontSize: 80,
+    nameMaxWidth: 0.75,
+    underlineY: 396,
+    underlinePadding: 20,
+    dotsY: 402,
+    dotOffset: 30,
+    dotRadius: 4,
+    infoY: 770,
+    infoColumns: [364, 700, 1050],
+    infoWidth: 250,
+    infoFontSize: 22,
+    qrX: 1195,
+    qrY: 440,
+    qrSize: 160,
+  },
+
+  volunteer: {
+    nameY: 360,
+    nameFontSize: 80,
+    nameMaxWidth: 0.75,
+    underlineY: 396,
+    underlinePadding: 20,
+    dotsY: 402,
+    dotOffset: 30,
+    dotRadius: 4,
+    infoY: 780,
+    infoColumns: [364, 700, 1036],
+    infoWidth: 250,
+    infoFontSize: 22,
+    qrX: 1195,
+    qrY: 440,
+    qrSize: 160,
+  },
+};
 
 export default function CertificatePreviewModal({
   certificate,
@@ -8,125 +168,373 @@ export default function CertificatePreviewModal({
   onClose,
 }) {
   const canvasRef = useRef(null);
-  const [downloading, setDownloading] = useState(false);
 
-  // Draw certificate on canvas using template
+  const [downloading, setDownloading] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [renderError, setRenderError] = useState("");
+
+  const getValue = (...keys) => {
+    for (const key of keys) {
+      if (certificate?.[key] !== undefined && certificate[key] !== null) {
+        return certificate[key];
+      }
+    }
+    return "";
+  };
+
+  const isVibeathon = () =>
+    String(getValue("Event", "event")).toLowerCase().includes("vibeathon");
+
+  const getTemplateKey = () => {
+    if (!isVibeathon()) return "default";
+
+    const type = String(
+      getValue("Certificate Type", "certificate_type", "certificateType"),
+    ).toLowerCase();
+
+    if (type.includes("judge")) {
+      return "judge";
+    }
+
+    if (type.includes("volunteer")) {
+      return "volunteer";
+    }
+
+    if (type.includes("offline")) {
+      if (
+        type.includes("first") ||
+        type.includes("1st") ||
+        type.includes("winner")
+      ) {
+        return "winner";
+      }
+
+      if (type.includes("second") || type.includes("2nd")) {
+        return "firstRunnerUp";
+      }
+
+      if (type.includes("third") || type.includes("3rd")) {
+        return "secondRunnerUp";
+      }
+
+      return "offlineParticipation";
+    }
+
+    if (type.includes("online")) {
+      if (
+        type.includes("first") ||
+        type.includes("1st") ||
+        type.includes("winner")
+      ) {
+        return "winner";
+      }
+
+      if (type.includes("second") || type.includes("2nd")) {
+        return "firstRunnerUp";
+      }
+
+      if (type.includes("third") || type.includes("3rd")) {
+        return "secondRunnerUp";
+      }
+
+      return "onlineParticipation";
+    }
+
+    if (type.includes("first") || type.includes("winner")) {
+      return "winner";
+    }
+
+    if (type.includes("second")) return "firstRunnerUp";
+    if (type.includes("third")) return "secondRunnerUp";
+
+    return "onlineParticipation";
+  };
+
+  const getBackground = (templateKey) => {
+    switch (templateKey) {
+      case "winner":
+        return winnerImg;
+
+      case "firstRunnerUp":
+        return firstRunnerUpImg;
+
+      case "secondRunnerUp":
+        return secondRunnerUpImg;
+
+      case "offlineParticipation":
+        return offlineParticipationImg;
+
+      case "onlineParticipation":
+        return participationImg;
+
+      case "judge":
+        return judgeImg;
+
+      case "volunteer":
+        return volunteerImg;
+
+      default:
+        return templateImg;
+    }
+  };
+
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    const W = 1400,
-      H = 990;
-    canvas.width = W;
-    canvas.height = H;
 
-    // Load and draw template image
-    const templateImage = new Image();
-    templateImage.onload = () => {
-      // Draw template background
-      ctx.drawImage(templateImage, 0, 0, W, H);
+    let cancelled = false;
 
-      // ── Add dynamic content on top of template ──────────────────────────────
+    setReady(false);
+    setRenderError("");
 
-      // Participant Name (large italic text, center)
-      const participantName = certificate.Name || "Participant Name";
-      ctx.fillStyle = "#0d3b6e";
-      ctx.font = "italic bold 80px Georgia, serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(participantName, W / 2, 360);
+    const renderCertificate = async () => {
+      try {
+        const ctx = canvas.getContext("2d");
 
-      // Underline for name
-      const nameW = ctx.measureText(participantName).width;
-      ctx.strokeStyle = "#0d3b6e40";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(W / 2 - nameW / 2 - 20, 396);
-      ctx.lineTo(W / 2 + nameW / 2 + 20, 396);
-      ctx.stroke();
+        if (!ctx) {
+          throw new Error("Canvas is unavailable.");
+        }
 
-      // Bullet dots around name
-      ctx.fillStyle = "#0e6655";
-      ctx.beginPath();
-      ctx.arc(W / 2 - nameW / 2 - 30, 402, 4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(W / 2 + nameW / 2 + 30, 402, 4, 0, Math.PI * 2);
-      ctx.fill();
+        const templateKey = getTemplateKey();
+        const layout = CERTIFICATE_LAYOUTS[templateKey];
 
-      // Event name (bold, center)
-      const eventName = certificate.Event || "Event Name";
-      ctx.fillStyle = "#0d3b6e";
-      ctx.font = "bold 54px Georgia, serif";
-      ctx.textBaseline = "middle";
-      ctx.fillText(eventName, W / 2, 470);
+        const loadImage = (src) =>
+          new Promise((resolve, reject) => {
+            const img = new Image();
 
-      // ── Info Row ─────────────────────────────────────────────────────────────
-      const infoY = 745;
-      const cols = [
-        {
-          x: 364,
-          value: certificate["Credential ID"] || "—",
-        },
-        {
-          x: 700,
-          value: certificate["Issue Date"] || "30 May 2026",
-        },
-        {
-          x: 1036,
-          value: certificate.Event ? certificate.Event : "Event Name",
-        },
-      ];
+            img.onload = () => resolve(img);
+            img.onerror = () =>
+              reject(new Error("Certificate image failed to load."));
 
-      cols.forEach(({ x, value }) => {
+            img.src = src;
+          });
+
+        // Load the selected certificate template.
+        const templateImage = await loadImage(getBackground(templateKey));
+
+        if (cancelled) return;
+
+        // Use the actual dimensions of this particular template.
+        const W = templateImage.naturalWidth;
+        const H = templateImage.naturalHeight;
+
+        canvas.width = W;
+        canvas.height = H;
+
+        // Scale all coordinates independently for this image.
+        const scaleX = W / 1400;
+        const scaleY = H / 990;
+
+        ctx.clearRect(0, 0, W, H);
+        ctx.drawImage(templateImage, 0, 0, W, H);
+
+        const participantName = getValue("Name", "name") || "Participant Name";
+
+        const eventName = getValue("Event", "event") || "Event Name";
+
+        const credentialId = getValue("Credential ID", "credential_id") || "—";
+
+        const issueDate = getValue("Issue Date", "issue_date") || "30 May 2026";
+
+        // Fit text inside the available width.
+        const drawFittedText = (
+          value,
+          x,
+          y,
+          maxWidth,
+          baseSize,
+          minSize = 12,
+        ) => {
+          let fontSize = baseSize;
+
+          ctx.font = `bold ${fontSize}px Georgia, serif`;
+
+          while (
+            ctx.measureText(String(value)).width > maxWidth &&
+            fontSize > minSize
+          ) {
+            fontSize -= 1;
+            ctx.font = `bold ${fontSize}px Georgia, serif`;
+          }
+
+          ctx.fillText(String(value), x, y, maxWidth);
+        };
+
+        // ---------------------------------
+        // PARTICIPANT NAME
+        // ---------------------------------
+
         ctx.fillStyle = "#0d3b6e";
-        ctx.font = "bold 22px Georgia, serif";
+        ctx.font = `italic bold ${
+          layout.nameFontSize * scaleY
+        }px Georgia, serif`;
+
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(value, x, infoY);
-      });
 
-      // ── QR Code (right side, mid) ─────────────────────────────────────────
-      QRCode.toDataURL(credUrl, {
-        width: 160,
-        margin: 1,
-        color: { dark: "#0d3b6e" },
-      })
-        .then((qrDataUrl) => {
-          const img = new Image();
-          img.onload = () => {
-            // Draw QR code image
-            ctx.drawImage(img, 1195, 440, 160, 160);
-          };
-          img.src = qrDataUrl;
-        })
-        .catch(() => {});
+        ctx.fillText(
+          participantName,
+          W / 2,
+          layout.nameY * scaleY,
+          W * layout.nameMaxWidth,
+        );
+
+        // Measure the rendered name for its underline.
+        const nameW = ctx.measureText(participantName).width;
+
+        // ---------------------------------
+        // NAME UNDERLINE
+        // ---------------------------------
+
+        ctx.strokeStyle = "#0d3b6e40";
+        ctx.lineWidth = 1.5 * scaleY;
+
+        ctx.beginPath();
+
+        ctx.moveTo(
+          W / 2 - nameW / 2 - layout.underlinePadding * scaleX,
+          layout.underlineY * scaleY,
+        );
+
+        ctx.lineTo(
+          W / 2 + nameW / 2 + layout.underlinePadding * scaleX,
+          layout.underlineY * scaleY,
+        );
+
+        ctx.stroke();
+
+        // ---------------------------------
+        // DECORATIVE DOTS
+        // ---------------------------------
+
+        ctx.fillStyle = "#0e6655";
+
+        ctx.beginPath();
+
+        ctx.arc(
+          W / 2 - nameW / 2 - layout.dotOffset * scaleX,
+          layout.dotsY * scaleY,
+          layout.dotRadius * scaleY,
+          0,
+          Math.PI * 2,
+        );
+
+        ctx.fill();
+
+        ctx.beginPath();
+
+        ctx.arc(
+          W / 2 + nameW / 2 + layout.dotOffset * scaleX,
+          layout.dotsY * scaleY,
+          layout.dotRadius * scaleY,
+          0,
+          Math.PI * 2,
+        );
+
+        ctx.fill();
+
+        // ---------------------------------
+        // BOTTOM CERTIFICATE INFORMATION
+        // ---------------------------------
+
+        ctx.fillStyle = "#0d3b6e";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        const values = [credentialId, issueDate, eventName];
+
+        layout.infoColumns.forEach((columnX, index) => {
+          drawFittedText(
+            values[index],
+            columnX * scaleX,
+            layout.infoY * scaleY,
+            layout.infoWidth * scaleX,
+            layout.infoFontSize * scaleY,
+            12,
+          );
+        });
+
+        // ---------------------------------
+        // QR CODE
+        // ---------------------------------
+
+        if (credUrl) {
+          const qrDataUrl = await QRCode.toDataURL(credUrl, {
+            width: 160,
+            margin: 1,
+            color: {
+              dark: "#0d3b6e",
+              light: "#ffffff",
+            },
+          });
+
+          const qrImage = await loadImage(qrDataUrl);
+
+          if (cancelled) return;
+
+          ctx.drawImage(
+            qrImage,
+            layout.qrX * scaleX,
+            layout.qrY * scaleY,
+            layout.qrSize * scaleX,
+            layout.qrSize * scaleY,
+          );
+        }
+
+        if (!cancelled) {
+          setReady(true);
+        }
+      } catch (error) {
+        console.error("Certificate rendering failed:", error);
+
+        if (!cancelled) {
+          setRenderError(
+            "Unable to prepare the certificate. Please try again.",
+          );
+        }
+      }
     };
-    templateImage.src = templateImg;
+
+    renderCertificate();
+
+    return () => {
+      cancelled = true;
+    };
   }, [certificate, credUrl]);
 
-  function roundRect(ctx, x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.lineTo(x + w - r, y);
-    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-    ctx.lineTo(x + w, y + h - r);
-    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    ctx.lineTo(x + r, y + h);
-    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-    ctx.lineTo(x, y + r);
-    ctx.quadraticCurveTo(x, y, x + r, y);
-    ctx.closePath();
-  }
-
-  const handleDownload = () => {
-    setDownloading(true);
+  const handleDownload = async () => {
     const canvas = canvasRef.current;
-    const link = document.createElement("a");
-    link.download = `${certificate["Credential ID"]}_certificate.png`;
-    link.href = canvas.toDataURL("image/png");
-    link.click();
-    setDownloading(false);
+
+    if (!canvas || !ready || downloading) return;
+
+    setDownloading(true);
+
+    try {
+      const blob = await new Promise((resolve, reject) => {
+        canvas.toBlob((result) => {
+          if (result) resolve(result);
+          else reject(new Error("PNG generation failed."));
+        }, "image/png");
+      });
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.download = `${
+        getValue("Credential ID", "credential_id") || "certificate"
+      }_certificate.png`;
+
+      link.href = url;
+      link.click();
+
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      console.error("Certificate download failed:", error);
+
+      alert("Certificate download failed. Please try again.");
+    } finally {
+      setDownloading(false);
+    }
   };
 
   return (
@@ -139,14 +547,20 @@ export default function CertificatePreviewModal({
           <h2 className="font-bold text-slate-800 dark:text-white text-lg">
             Certificate Preview
           </h2>
+
           <div className="flex gap-2">
             <button
               onClick={handleDownload}
-              disabled={downloading}
-              className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#0d3b6e] to-[#0e6655] text-white text-sm font-semibold hover:opacity-90 transition"
+              disabled={!ready || downloading}
+              className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#0d3b6e] to-[#0e6655] text-white text-sm font-semibold hover:opacity-90 transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {downloading ? "Downloading…" : "⬇️ Download PNG"}
+              {downloading
+                ? "Downloading…"
+                : ready
+                  ? "⬇️ Download PNG"
+                  : "Preparing…"}
             </button>
+
             <button
               onClick={onClose}
               className="px-3 py-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 transition"
@@ -155,11 +569,19 @@ export default function CertificatePreviewModal({
             </button>
           </div>
         </div>
+
+        {renderError && (
+          <p className="px-6 pt-4 text-sm text-red-500">{renderError}</p>
+        )}
+
         <div className="p-4 overflow-auto">
           <canvas
             ref={canvasRef}
             className="w-full rounded-xl shadow border border-slate-100"
-            style={{ maxHeight: "70vh", objectFit: "contain" }}
+            style={{
+              maxHeight: "70vh",
+              objectFit: "contain",
+            }}
           />
         </div>
       </div>

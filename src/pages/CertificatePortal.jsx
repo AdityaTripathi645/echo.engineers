@@ -10,22 +10,22 @@ export default function CertificatePortal() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-teal-50/20 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
       {/* Hero Header */}
-      <div className="relative overflow-hidden bg-gradient-to-r from-[#0d3b6e] via-[#1a5276] to-[#0e6655] py-16 px-4">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-0 left-0 w-64 h-64 bg-teal-400 rounded-full -translate-x-1/2 -translate-y-1/2 blur-3xl" />
-          <div className="absolute bottom-0 right-0 w-96 h-96 bg-blue-400 rounded-full translate-x-1/2 translate-y-1/2 blur-3xl" />
+      <div className="relative overflow-hidden bg-gradient-to-r from-[#173f63] via-[#1d4f63] to-[#1b514b] px-4 py-8 md:py-10">
+        <div className="absolute inset-0 opacity-[0.055]">
+          <div className="absolute -left-24 -top-32 h-64 w-64 rounded-full bg-teal-300 blur-3xl" />
+          <div className="absolute -bottom-40 right-[-5rem] h-72 w-72 rounded-full bg-sky-300 blur-3xl" />
         </div>
         <div className="relative max-w-4xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-4 py-1.5 mb-6">
-            <span className="w-2 h-2 bg-teal-400 rounded-full animate-pulse" />
-            <span className="text-white/80 text-sm font-medium">
-              Echo Engineers · GFG Student Chapter
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.07] px-3 py-1">
+            <span className="h-1.5 w-1.5 rounded-full bg-teal-200" />
+            <span className="text-xs font-medium text-slate-200/90">
+              Echo Engineers
             </span>
           </div>
-          <h1 className="text-4xl md:text-5xl font-bold text-white mb-4 tracking-tight">
+          <h1 className="mb-2 text-3xl font-semibold tracking-tight text-white md:text-[2.25rem]">
             Certificate Portal
           </h1>
-          <p className="text-blue-100/80 text-lg max-w-xl mx-auto">
+          <p className="mx-auto max-w-xl text-sm leading-6 text-slate-200/75 md:text-base">
             Access, verify, and download your certificates from Echo Engineers
             events.
           </p>
