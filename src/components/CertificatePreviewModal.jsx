@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 
 import templateImg from "../assets/template.jpeg";
@@ -10,11 +10,8 @@ import participationImg from "../assets/certificates/participation.jpeg";
 import offlineParticipationImg from "../assets/certificates/offline round participation.jpeg";
 import judgeImg from "../assets/certificates/judge.jpeg";
 import volunteerImg from "../assets/certificates/volunteer.jpeg";
-// All positions below use a common reference size of 1400 x 990.
-// Each certificate scales these coordinates to its own actual image size.
-//
-// You can adjust one template without affecting the others.
 
+// All positions use a common reference size of 1400 x 990.
 const CERTIFICATE_LAYOUTS = {
   winner: {
     nameY: 360,
@@ -125,15 +122,15 @@ const CERTIFICATE_LAYOUTS = {
     qrSize: 160,
   },
 
+  // Judge certificate: three-line information block.
   judge: {
-    nameY: 360,
-    nameFontSize: 80,
+    nameY: 340,
+    nameFontSize: 58,
     nameMaxWidth: 0.75,
-    underlineY: 396,
-    underlinePadding: 20,
-    dotsY: 402,
-    dotOffset: 30,
-    dotRadius: 4,
+    designationY: 385,
+    designationFontSize: 27,
+    affiliationY: 425,
+    affiliationFontSize: 25,
     infoY: 770,
     infoColumns: [364, 700, 1050],
     infoWidth: 250,
@@ -173,32 +170,35 @@ export default function CertificatePreviewModal({
   const [ready, setReady] = useState(false);
   const [renderError, setRenderError] = useState("");
 
-  const getValue = (...keys) => {
-    for (const key of keys) {
-      if (certificate?.[key] !== undefined && certificate[key] !== null) {
-        return certificate[key];
+  const getValue = useCallback(
+    (...keys) => {
+      for (const key of keys) {
+        if (certificate?.[key] !== undefined && certificate[key] !== null) {
+          return certificate[key];
+        }
       }
-    }
-    return "";
-  };
 
-  const isVibeathon = () =>
-    String(getValue("Event", "event")).toLowerCase().includes("vibeathon");
+      return "";
+    },
+    [certificate],
+  );
 
-  const getTemplateKey = () => {
+  const isVibeathon = useCallback(
+    () =>
+      String(getValue("Event", "event")).toLowerCase().includes("vibeathon"),
+    [getValue],
+  );
+
+  const getTemplateKey = useCallback(() => {
     if (!isVibeathon()) return "default";
 
     const type = String(
       getValue("Certificate Type", "certificate_type", "certificateType"),
     ).toLowerCase();
 
-    if (type.includes("judge")) {
-      return "judge";
-    }
+    if (type.includes("judge")) return "judge";
 
-    if (type.includes("volunteer")) {
-      return "volunteer";
-    }
+    if (type.includes("volunteer")) return "volunteer";
 
     if (type.includes("offline")) {
       if (
@@ -248,7 +248,7 @@ export default function CertificatePreviewModal({
     if (type.includes("third")) return "secondRunnerUp";
 
     return "onlineParticipation";
-  };
+  }, [getValue, isVibeathon]);
 
   const getBackground = (templateKey) => {
     switch (templateKey) {
@@ -303,25 +303,24 @@ export default function CertificatePreviewModal({
             const img = new Image();
 
             img.onload = () => resolve(img);
+
             img.onerror = () =>
               reject(new Error("Certificate image failed to load."));
 
             img.src = src;
           });
 
-        // Load the selected certificate template.
+        // Load selected certificate template.
         const templateImage = await loadImage(getBackground(templateKey));
 
         if (cancelled) return;
 
-        // Use the actual dimensions of this particular template.
         const W = templateImage.naturalWidth;
         const H = templateImage.naturalHeight;
 
         canvas.width = W;
         canvas.height = H;
 
-        // Scale all coordinates independently for this image.
         const scaleX = W / 1400;
         const scaleY = H / 990;
 
@@ -330,13 +329,17 @@ export default function CertificatePreviewModal({
 
         const participantName = getValue("Name", "name") || "Participant Name";
 
+        const designation = getValue("Designation", "designation");
+
+        const affiliation = getValue("Affiliation", "affiliation");
+
         const eventName = getValue("Event", "event") || "Event Name";
 
         const credentialId = getValue("Credential ID", "credential_id") || "—";
 
         const issueDate = getValue("Issue Date", "issue_date") || "30 May 2026";
 
-        // Fit text inside the available width.
+        // Fit bottom information inside its available width.
         const drawFittedText = (
           value,
           x,
@@ -360,78 +363,126 @@ export default function CertificatePreviewModal({
           ctx.fillText(String(value), x, y, maxWidth);
         };
 
-        // ---------------------------------
-        // PARTICIPANT NAME
-        // ---------------------------------
+        // Judge-specific text fitting.
+        const drawJudgeText = (
+          value,
+          y,
+          baseSize,
+          minSize = 16,
+          fontStyle = "normal",
+        ) => {
+          const text = String(value || "").trim();
 
-        ctx.fillStyle = "#0d3b6e";
-        ctx.font = `italic bold ${
-          layout.nameFontSize * scaleY
-        }px Georgia, serif`;
+          if (!text) return;
+
+          let fontSize = baseSize * scaleY;
+          const maxWidth = W * layout.nameMaxWidth;
+
+          ctx.font = `${fontStyle} ${fontSize}px Georgia, serif`;
+
+          while (
+            ctx.measureText(text).width > maxWidth &&
+            fontSize > minSize * scaleY
+          ) {
+            fontSize -= scaleY;
+
+            ctx.font = `${fontStyle} ${fontSize}px Georgia, serif`;
+          }
+
+          ctx.fillText(text, W / 2, y * scaleY, maxWidth);
+        };
+
+        // ---------------------------------
+        // CERTIFICATE NAME AND JUDGE DETAILS
+        // ---------------------------------
 
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
+        ctx.fillStyle = "#0d3b6e";
 
-        ctx.fillText(
-          participantName,
-          W / 2,
-          layout.nameY * scaleY,
-          W * layout.nameMaxWidth,
-        );
+        if (templateKey === "judge") {
+          // Judge name: smaller, lighter italic font.
+          drawJudgeText(
+            participantName,
+            layout.nameY,
+            layout.nameFontSize,
+            24,
+            "italic",
+          );
 
-        // Measure the rendered name for its underline.
-        const nameW = ctx.measureText(participantName).width;
+          // Judge designation.
+          drawJudgeText(
+            designation,
+            layout.designationY,
+            layout.designationFontSize,
+            18,
+          );
 
-        // ---------------------------------
-        // NAME UNDERLINE
-        // ---------------------------------
+          // Judge company / university affiliation.
+          drawJudgeText(
+            affiliation,
+            layout.affiliationY,
+            layout.affiliationFontSize,
+            16,
+          );
+        } else {
+          // Original rendering for all other certificates.
+          ctx.font = `italic bold ${
+            layout.nameFontSize * scaleY
+          }px Georgia, serif`;
 
-        ctx.strokeStyle = "#0d3b6e40";
-        ctx.lineWidth = 1.5 * scaleY;
+          ctx.fillText(
+            participantName,
+            W / 2,
+            layout.nameY * scaleY,
+            W * layout.nameMaxWidth,
+          );
 
-        ctx.beginPath();
+          const nameW = ctx.measureText(participantName).width;
 
-        ctx.moveTo(
-          W / 2 - nameW / 2 - layout.underlinePadding * scaleX,
-          layout.underlineY * scaleY,
-        );
+          ctx.strokeStyle = "#0d3b6e40";
+          ctx.lineWidth = 1.5 * scaleY;
 
-        ctx.lineTo(
-          W / 2 + nameW / 2 + layout.underlinePadding * scaleX,
-          layout.underlineY * scaleY,
-        );
+          ctx.beginPath();
 
-        ctx.stroke();
+          ctx.moveTo(
+            W / 2 - nameW / 2 - layout.underlinePadding * scaleX,
+            layout.underlineY * scaleY,
+          );
 
-        // ---------------------------------
-        // DECORATIVE DOTS
-        // ---------------------------------
+          ctx.lineTo(
+            W / 2 + nameW / 2 + layout.underlinePadding * scaleX,
+            layout.underlineY * scaleY,
+          );
 
-        ctx.fillStyle = "#0e6655";
+          ctx.stroke();
 
-        ctx.beginPath();
+          ctx.fillStyle = "#0e6655";
 
-        ctx.arc(
-          W / 2 - nameW / 2 - layout.dotOffset * scaleX,
-          layout.dotsY * scaleY,
-          layout.dotRadius * scaleY,
-          0,
-          Math.PI * 2,
-        );
+          ctx.beginPath();
 
-        ctx.fill();
+          ctx.arc(
+            W / 2 - nameW / 2 - layout.dotOffset * scaleX,
+            layout.dotsY * scaleY,
+            layout.dotRadius * scaleY,
+            0,
+            Math.PI * 2,
+          );
 
-        ctx.beginPath();
+          ctx.fill();
 
-        ctx.arc(
-          W / 2 + nameW / 2 + layout.dotOffset * scaleX,
-          layout.dotsY * scaleY,
-          layout.dotRadius * scaleY,
-          0,
-          Math.PI * 2,
-        );
+          ctx.beginPath();
 
-        ctx.fill();
+          ctx.arc(
+            W / 2 + nameW / 2 + layout.dotOffset * scaleX,
+            layout.dotsY * scaleY,
+            layout.dotRadius * scaleY,
+            0,
+            Math.PI * 2,
+          );
+
+          ctx.fill();
+        }
 
         // ---------------------------------
         // BOTTOM CERTIFICATE INFORMATION
@@ -500,7 +551,11 @@ export default function CertificatePreviewModal({
     return () => {
       cancelled = true;
     };
-  }, [certificate, credUrl]);
+  }, [certificate, credUrl, getTemplateKey, getValue]);
+
+  // ---------------------------------
+  // DOWNLOAD CERTIFICATE
+  // ---------------------------------
 
   const handleDownload = async () => {
     const canvas = canvasRef.current;
@@ -512,8 +567,11 @@ export default function CertificatePreviewModal({
     try {
       const blob = await new Promise((resolve, reject) => {
         canvas.toBlob((result) => {
-          if (result) resolve(result);
-          else reject(new Error("PNG generation failed."));
+          if (result) {
+            resolve(result);
+          } else {
+            reject(new Error("PNG generation failed."));
+          }
         }, "image/png");
       });
 
@@ -536,6 +594,10 @@ export default function CertificatePreviewModal({
       setDownloading(false);
     }
   };
+
+  // ---------------------------------
+  // MODAL UI
+  // ---------------------------------
 
   return (
     <div

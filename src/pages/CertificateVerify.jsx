@@ -7,6 +7,7 @@ export default function CertificateVerify() {
   const { credentialId } = useParams();
 
   const [cert, setCert] = useState(undefined);
+  const [verificationFailed, setVerificationFailed] = useState(false);
   const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {
@@ -14,6 +15,7 @@ export default function CertificateVerify() {
 
     async function verifyCertificate() {
       setCert(undefined);
+      setVerificationFailed(false);
 
       try {
         const response = await fetch("/api/certificate", {
@@ -40,15 +42,13 @@ export default function CertificateVerify() {
         console.error("Certificate verification error:", error);
 
         if (!cancelled) {
-          setCert(null);
+          setVerificationFailed(true);
         }
       }
     }
 
     if (credentialId) {
       verifyCertificate();
-    } else {
-      setCert(null);
     }
 
     return () => {
@@ -59,6 +59,31 @@ export default function CertificateVerify() {
   const credUrl = `${window.location.origin}/certificate/${credentialId}`;
 
   if (cert === undefined) {
+    if (verificationFailed) {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-blue-50 dark:from-slate-950 dark:to-slate-900 p-4">
+          <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-amber-100 dark:border-amber-900/30 p-10 text-center max-w-md w-full">
+            <div className="text-6xl mb-4">⚠️</div>
+
+            <h1 className="text-2xl font-bold text-slate-800 dark:text-white mb-2">
+              Verification Unavailable
+            </h1>
+
+            <p className="text-slate-500 dark:text-slate-400 text-sm mb-6">
+              We couldn’t reach the certificate service. Please try again later.
+            </p>
+
+            <Link
+              to="/certificates"
+              className="inline-block px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#0d3b6e] to-[#0e6655] text-white text-sm font-semibold hover:opacity-90 transition"
+            >
+              Go to Certificate Portal
+            </Link>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-blue-50 dark:from-slate-950 dark:to-slate-900">
         <div className="flex flex-col items-center gap-4">
