@@ -175,11 +175,7 @@ async function drawCertificate(canvas, participant) {
 
   ctx.fillStyle = "#444";
   ctx.font = "18px Georgia,serif";
-  ctx.fillText(
-    "organised by Echo Engineers – GFG Student Chapter.",
-    W / 2,
-    540,
-  );
+  ctx.fillText("organised by Echo Engineers", W / 2, 540);
   ctx.fillStyle = "#888";
   ctx.font = "italic 16px Georgia,serif";
   ctx.fillText(

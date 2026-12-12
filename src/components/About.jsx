@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef } from "react";
-import teamImg from "../assets/teamimg.jpeg";
+import teamImg from "../prompt.png";
 import {
   RiLightbulbLine,
   RiTeamLine,

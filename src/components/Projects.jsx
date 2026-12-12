@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import AutoScrollRow from "./AutoScrollRow";
 import { FiGithub, FiExternalLink } from "react-icons/fi";
 import {
   RiHeartPulseLine, RiRobotLine, RiEyeLine, RiCalendarEventLine,
@@ -82,7 +83,7 @@ export default function Projects() {
           </p>
         </motion.div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <AutoScrollRow>
           {projects.map((p, i) => (
             <motion.div
               key={i}
@@ -91,7 +92,7 @@ export default function Projects() {
               viewport={{ once: true }}
               transition={{ delay: i * 0.1, duration: 0.5 }}
               whileHover={{ y: -6 }}
-              className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-100 flex flex-col"
+              className="w-[min(82vw,300px)] shrink-0 bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-100 flex flex-col"
             >
               {/* Header */}
               <div className={`bg-gradient-to-br ${p.bg} p-6 flex items-center justify-center`}>
@@ -137,7 +138,7 @@ export default function Projects() {
               </div>
             </motion.div>
           ))}
-        </div>
+        </AutoScrollRow>
       </div>
     </section>
   );

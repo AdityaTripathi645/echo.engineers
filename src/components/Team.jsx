@@ -6,6 +6,9 @@ import amanImg from "../assets/aman.jpeg";
 import aryanImg from "../assets/aryan.jpeg";
 import mentorImg1 from "../assets/deenanath.png";
 import mentorImg2 from "../assets/durgesh.png";
+import reenaImg from "../assets/template.jpeg";
+import AutoScrollRow from "./AutoScrollRow";
+import Partners from "./Partners";
 
 const teamMembers = [
   {
@@ -33,6 +36,14 @@ const teamMembers = [
     // "https://media.licdn.com/dms/image/v2/D5635AQEVPcSH7f5fuw/profile-framedphoto-shrink_800_800/B56ZUfJdSVHQAg-/0/1739984328168?e=1779123600&v=beta&t=qjdz3zMDsB1BnfjSfwxTm3-jMGrce1l58m7CuvtNZ6k",
     gradient: "from-teal-400 to-cyan-500",
   },
+  {
+    name: "Reena Jha",
+    role: "Core Team Member",
+    bio: "Dedicated community member contributing to Echo Engineers through teamwork, leadership, and student engagement.",
+    linkedin: "https://www.linkedin.com/in/reena-jha-334b55321/",
+    img: "https://media.licdn.com/dms/image/v2/D5603AQH0948L-8iu0g/profile-displayphoto-crop_800_800/B56Z6I27D2IsAM-/0/1780412561260?e=1798675200&v=beta&t=--vpt9J-SC7lIoQMK7ss6rUWk7-mObyBcKChaHocJb8",
+    gradient: "from-pink-400 to-rose-500",
+  },
 ];
 
 const mentors = [
@@ -52,6 +63,14 @@ const mentors = [
     img: mentorImg2,
     gradient: "from-indigo-400 to-violet-500",
   },
+  {
+    name: "Pratibha Sinha",
+    role: "Mentor",
+    bio: "Mentor at Echo Engineers. Data Architect at Infosys. Passionate about AI, Data Science, and mentoring students to achieve their potential.",
+    linkedin: "https://www.linkedin.com/in/pratibha-sinha-0b3a4b1b6/",
+    img: "https://media.licdn.com/dms/image/v2/D5603AQFun4yaYkNVWw/profile-displayphoto-crop_800_800/B56Z4nhjSpIYAI-/0/1778779569145?e=1798675200&v=beta&t=bgxyIQyD_6vDprmg35jRD8lO3yCaC0bOtG5kTxreLy4",
+    gradient: "from-rose-400 to-pink-500",
+  },
 ];
 
 function MemberCard({ member, index, isMentor = false }) {
@@ -62,7 +81,7 @@ function MemberCard({ member, index, isMentor = false }) {
       viewport={{ once: true }}
       transition={{ delay: index * 0.12, duration: 0.5 }}
       whileHover={{ y: -8 }}
-      className={`relative bg-white rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-100 text-center ${isMentor ? "glass" : ""}`}
+      className={`relative w-[min(82vw,300px)] shrink-0 bg-white rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-100 text-center ${isMentor ? "glass" : ""}`}
     >
       {isMentor && (
         <div className="absolute top-4 right-4">
@@ -77,11 +96,23 @@ function MemberCard({ member, index, isMentor = false }) {
         whileHover={{ scale: 1.08, rotate: 2 }}
         className="w-20 h-20 rounded-2xl mx-auto mb-4 shadow-lg overflow-hidden"
       >
-        <img
-          src={member.img}
-          alt={member.name}
-          className="w-full h-full object-cover"
-        />
+        {member.img ? (
+          <img
+            src={member.img}
+            alt={member.name}
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          <div
+            aria-label={member.name}
+            className={`w-full h-full flex items-center justify-center bg-gradient-to-br ${member.gradient} text-white text-2xl font-bold`}
+          >
+            {member.name
+              .split(" ")
+              .map((part) => part[0])
+              .join("")}
+          </div>
+        )}
       </motion.div>
 
       <h3 className="font-bold text-slate-800 text-lg mb-0.5">{member.name}</h3>
@@ -95,15 +126,17 @@ function MemberCard({ member, index, isMentor = false }) {
         {member.bio}
       </p>
 
-      <a
-        href={member.linkedin}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex items-center gap-2 px-5 py-2 rounded-full text-sm font-semibold text-white transition-all hover:opacity-90 hover:scale-105"
-        style={{ background: "linear-gradient(135deg, #0077b5, #0ea5e9)" }}
-      >
-        <FiLinkedin /> LinkedIn
-      </a>
+      {member.linkedin && (
+        <a
+          href={member.linkedin}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 px-5 py-2 rounded-full text-sm font-semibold text-white transition-all hover:opacity-90 hover:scale-105"
+          style={{ background: "linear-gradient(135deg, #0077b5, #0ea5e9)" }}
+        >
+          <FiLinkedin /> LinkedIn
+        </a>
+      )}
     </motion.div>
   );
 }
@@ -130,11 +163,11 @@ export default function Team() {
             </p>
           </motion.div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-4xl mx-auto">
+          <AutoScrollRow>
             {teamMembers.map((m, i) => (
               <MemberCard key={i} member={m} index={i} />
             ))}
-          </div>
+          </AutoScrollRow>
         </div>
       </section>
 
@@ -157,13 +190,15 @@ export default function Team() {
             </p>
           </motion.div>
 
-          <div className="grid sm:grid-cols-2 gap-6 max-w-2xl mx-auto">
+          <AutoScrollRow>
             {mentors.map((m, i) => (
               <MemberCard key={i} member={m} index={i} isMentor />
             ))}
-          </div>
+          </AutoScrollRow>
         </div>
       </section>
+
+      <Partners />
     </>
   );
 }

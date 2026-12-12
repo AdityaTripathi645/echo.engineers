@@ -235,7 +235,7 @@ export default function CertificateVerify() {
         <p className="text-center text-xs text-slate-400 mt-6">
           Certificate issued by{" "}
           <strong className="text-[#0d3b6e] dark:text-teal-400">
-            Echo Engineers – GFG Student Chapter
+            Echo Engineers
           </strong>
         </p>
       </div>
