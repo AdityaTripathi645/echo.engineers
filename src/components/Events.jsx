@@ -2,8 +2,10 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { HiCalendar, HiArrowRight, HiX } from "react-icons/hi";
 import AutoScrollRow from "./AutoScrollRow";
-// import aiVibeathonPoster from "src\assets\poster.jpeg";
-// import aiVibeQuizPoster from "../assets/unnamed.png";
+import echoDaysPoster from "../assets/EchoDays 2027 Hackathon Poster.png";
+import internshipPoster from "../assets/image.png";
+import aiVibeathonPoster from "../assets/poster.jpeg";
+import aiVibeQuizPoster from "../assets/unnamed.png";
 import {
   RiBrainLine,
   RiMagicLine,
@@ -18,21 +20,22 @@ const events = [
     date: "March14-15, 2027",
     category: "Hackathon",
     desc: "A 24-hour hackathon where students from around the world collaborate, innovate, and build projects that push the boundaries of technology.",
-    poster: "src\\assets\\EchoDays 2027 Hackathon Poster.png",
+    poster: echoDaysPoster,
     registerUrl: "#join",
     bg: "from-sky-50 to-cyan-50",
     tag: "Upcoming",
     tagColor: "bg-green-100 text-green-700",
   },
   {
-    icon: RiBrainLine,
+    icon: RiCodeSSlashFill,
     title: "Internship Drive",
     date: "TBA",
     category: "Internship",
-    desc: "Multifield intership drive by Pregrad & WebiStudio in Partnership with Echo Engineers on multiple positions like marketing, development, design, and more. Students can apply for internships in their respective fields and gain valuable experience.",
-    poster: "src\\assets\\image.png",
-    registerUrl: "#join",
-    bg: "from-sky-50 to-cyan-50",
+    desc: "A remote internship drive by Pregrad and WebiStudio, in partnership with Echo Engineers. Opportunities include marketing, sales, graphic design, full-stack development, and more.",
+    poster: internshipPoster,
+    registerUrl: "https://webistudio.online",
+    color: "from-orange-400 to-amber-500",
+    bg: "from-orange-50 to-amber-50",
     tag: "Upcoming",
     tagColor: "bg-green-100 text-green-700",
   },
@@ -57,7 +60,7 @@ const events = [
     date: "25 Nov, 2026",
     category: "Hackathon",
     desc: "A 12-hour hackathon dedicated to AI and machine learning projects, encouraging participants to explore the latest in AI technologies and applications.",
-    poster: "src\\assets\\poster.jpeg",
+    poster: aiVibeathonPoster,
     color: "from-indigo-400 to-blue-500",
     bg: "from-indigo-50 to-blue-50",
     tag: "Completed",
@@ -69,7 +72,7 @@ const events = [
     date: "May 30, 2026",
     category: "Quize",
     desc: "A 1hr quiz competition testing participants' knowledge in AI, machine learning, and data science, with exciting prizes for the winners.",
-    poster: "src\\assets\\unnamed.png",
+    poster: aiVibeQuizPoster,
     color: "from-teal-400 to-emerald-500",
     bg: "from-teal-50 to-emerald-50",
     tag: "Completed",
