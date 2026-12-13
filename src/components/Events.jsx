@@ -33,7 +33,7 @@ const events = [
     category: "Internship",
     desc: "A remote internship drive by Pregrad and WebiStudio, in partnership with Echo Engineers. Opportunities include marketing, sales, graphic design, full-stack development, and more.",
     poster: internshipPoster,
-    registerUrl: "https://webistudio.online",
+    registerUrl: "#join",
     color: "from-orange-400 to-amber-500",
     bg: "from-orange-50 to-amber-50",
     tag: "Upcoming",
