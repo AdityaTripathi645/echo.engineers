@@ -165,7 +165,7 @@ export default function CertificateVerify() {
                 ECHO ENGINEERS
               </div>
               <div className="text-xs text-slate-400">
-                GFG Student Chapter · MUIT Noida
+                {/* GFG Student Chapter · MUIT Noida */}
               </div>
             </div>
           </div>
