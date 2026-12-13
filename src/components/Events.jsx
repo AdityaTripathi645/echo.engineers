@@ -2,7 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { HiCalendar, HiArrowRight, HiX } from "react-icons/hi";
 import AutoScrollRow from "./AutoScrollRow";
-import aiVibeathonPoster from "../assets/poster.jpeg";
+import aiVibeathonPoster from "src\assets\poster.jpeg";
 import aiVibeQuizPoster from "../assets/unnamed.png";
 import {
   RiBrainLine,
@@ -45,7 +45,7 @@ const events = [
     date: "25 Nov, 2026",
     category: "Hackathon",
     desc: "A 12-hour hackathon dedicated to AI and machine learning projects, encouraging participants to explore the latest in AI technologies and applications.",
-    poster: aiVibeathonPoster,
+    poster: "src\\assets\\poster.jpeg",
     color: "from-indigo-400 to-blue-500",
     bg: "from-indigo-50 to-blue-50",
     tag: "Completed",
@@ -57,7 +57,7 @@ const events = [
     date: "May 30, 2026",
     category: "Quize",
     desc: "A 1hr quiz competition testing participants' knowledge in AI, machine learning, and data science, with exciting prizes for the winners.",
-    poster: aiVibeQuizPoster,
+    poster: "src\\assets\\unnamed.png",
     color: "from-teal-400 to-emerald-500",
     bg: "from-teal-50 to-emerald-50",
     tag: "Completed",
