@@ -2,8 +2,8 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { HiCalendar, HiArrowRight, HiX } from "react-icons/hi";
 import AutoScrollRow from "./AutoScrollRow";
-import aiVibeathonPoster from "src\assets\poster.jpeg";
-import aiVibeQuizPoster from "../assets/unnamed.png";
+// import aiVibeathonPoster from "src\assets\poster.jpeg";
+// import aiVibeQuizPoster from "../assets/unnamed.png";
 import {
   RiBrainLine,
   RiMagicLine,
@@ -18,7 +18,19 @@ const events = [
     date: "March14-15, 2027",
     category: "Hackathon",
     desc: "A 24-hour hackathon where students from around the world collaborate, innovate, and build projects that push the boundaries of technology.",
-    poster: null,
+    poster: "src\\assets\\EchoDays 2027 Hackathon Poster.png",
+    registerUrl: "#join",
+    bg: "from-sky-50 to-cyan-50",
+    tag: "Upcoming",
+    tagColor: "bg-green-100 text-green-700",
+  },
+  {
+    icon: RiBrainLine,
+    title: "Internship Drive",
+    date: "TBA",
+    category: "Internship",
+    desc: "Multifield intership drive by Pregrad & WebiStudio in Partnership with Echo Engineers on multiple positions like marketing, development, design, and more. Students can apply for internships in their respective fields and gain valuable experience.",
+    poster: "src\\assets\\image.png",
     registerUrl: "#join",
     bg: "from-sky-50 to-cyan-50",
     tag: "Upcoming",
