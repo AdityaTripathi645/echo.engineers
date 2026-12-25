@@ -10,9 +10,70 @@ import participationImg from "../assets/certificates/participation.jpeg";
 import offlineParticipationImg from "../assets/certificates/offline round participation.jpeg";
 import judgeImg from "../assets/certificates/judge.jpeg";
 import volunteerImg from "../assets/certificates/volunteer.jpeg";
+import echoVerseJudgeImg from "../assets/hackverse2026/Judge.png";
+import echoVerseParticipationImg from "../assets/hackverse2026/Participation.png";
+import echoVerseTop3Img from "../assets/hackverse2026/Top3.png";
+import echoVerseVolunteerImg from "../assets/hackverse2026/Volenteer.png";
 
 // All positions use a common reference size of 1400 x 990.
 const CERTIFICATE_LAYOUTS = {
+  echoVerseParticipation: {
+    nameY: 455,
+    nameFontSize: 58,
+    nameMaxWidth: 0.68,
+    underlineY: 470,
+    underlinePadding: 20,
+    dotsY: 476,
+    dotOffset: 30,
+    dotRadius: 3,
+    infoY: 875,
+    infoColumns: [425, 760, 1190],
+    infoWidth: 280,
+    infoFontSize: 20,
+  },
+
+  echoVerseTop3: {
+    nameY: 420,
+    nameFontSize: 58,
+    nameMaxWidth: 0.68,
+    underlineY: 438,
+    underlinePadding: 20,
+    dotsY: 444,
+    dotOffset: 30,
+    dotRadius: 3,
+    infoY: 875,
+    infoColumns: [425, 760, 1190],
+    infoWidth: 280,
+    infoFontSize: 20,
+  },
+
+  echoVerseVolunteer: {
+    nameY: 470,
+    nameFontSize: 58,
+    nameMaxWidth: 0.68,
+    underlineY: 488,
+    underlinePadding: 20,
+    dotsY: 494,
+    dotOffset: 30,
+    dotRadius: 3,
+    infoY: 875,
+    infoColumns: [425, 760, 1190],
+    infoWidth: 280,
+    infoFontSize: 20,
+  },
+
+  echoVerseJudge: {
+    nameY: 690,
+    nameFontSize: 48,
+    nameMaxWidth: 0.38,
+    detailsY: 735,
+    detailsFontSize: 20,
+    infoY: 875,
+    infoColumns: [425, 760, 1190],
+    infoWidth: 280,
+    infoFontSize: 20,
+  },
+
   winner: {
     nameY: 360,
     nameFontSize: 80,
@@ -187,7 +248,33 @@ export default function CertificatePreviewModal({
     [getValue],
   );
 
+  const isEchoVerse = useCallback(
+    () =>
+      String(getValue("Event", "event")).toLowerCase().includes("echoverse"),
+    [getValue],
+  );
+
   const getTemplateKey = useCallback(() => {
+    if (isEchoVerse()) {
+      const type = String(
+        getValue("Certificate Type", "certificate_type", "certificateType"),
+      ).toLowerCase();
+
+      if (type.includes("judge")) return "echoVerseJudge";
+      if (type.includes("volunteer")) return "echoVerseVolunteer";
+      if (
+        type.includes("top") ||
+        type.includes("winner") ||
+        type.includes("first") ||
+        type.includes("second") ||
+        type.includes("third")
+      ) {
+        return "echoVerseTop3";
+      }
+
+      return "echoVerseParticipation";
+    }
+
     if (!isVibeathon()) return "default";
 
     const type = String(
@@ -246,10 +333,22 @@ export default function CertificatePreviewModal({
     if (type.includes("third")) return "secondRunnerUp";
 
     return "onlineParticipation";
-  }, [getValue, isVibeathon]);
+  }, [getValue, isEchoVerse, isVibeathon]);
 
   const getBackground = (templateKey) => {
     switch (templateKey) {
+      case "echoVerseJudge":
+        return echoVerseJudgeImg;
+
+      case "echoVerseParticipation":
+        return echoVerseParticipationImg;
+
+      case "echoVerseTop3":
+        return echoVerseTop3Img;
+
+      case "echoVerseVolunteer":
+        return echoVerseVolunteerImg;
+
       case "winner":
         return winnerImg;
 
@@ -402,7 +501,10 @@ export default function CertificatePreviewModal({
         ctx.textBaseline = "middle";
         ctx.fillStyle = "#0d3b6e";
 
-        if (templateKey === "judge") {
+        if (
+          templateKey === "judge" ||
+          templateKey === "echoVerseJudge"
+        ) {
           // Judge name: smaller, lighter italic font.
           drawJudgeText(
             participantName,
@@ -481,7 +583,9 @@ export default function CertificatePreviewModal({
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
 
-        const values = [credentialId, issueDate, eventName];
+        const values = templateKey.startsWith("echoVerse")
+          ? ["", issueDate, credentialId]
+          : [credentialId, issueDate, eventName];
 
         layout.infoColumns.forEach((columnX, index) => {
           drawFittedText(
@@ -498,7 +602,7 @@ export default function CertificatePreviewModal({
         // QR CODE
         // ---------------------------------
 
-        if (credUrl) {
+        if (credUrl && !templateKey.startsWith("echoVerse")) {
           const qrDataUrl = await QRCode.toDataURL(credUrl, {
             width: 160,
             margin: 1,

@@ -8,6 +8,7 @@ function generateCredentialId(event, index) {
   const prefixMap = {
     "AI VIBE QUIZ 2026": "AIVQ2026",
     "AI VIBEATHON 2026": "AIVB2026",
+    "EchoVerse 2026": "EV2026",
     "Web Development Workshop": "WDW2026",
     "Hackathon 2026": "HACK2026",
   };

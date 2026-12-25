@@ -3,6 +3,7 @@ import { useState } from "react";
 const EVENTS = [
   "AI VIBE QUIZ 2026",
   "AI VIBEATHON 2026",
+  "EchoVerse 2026",
   "Web Development Workshop",
   "Hackathon 2026",
 ];

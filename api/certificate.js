@@ -1,3 +1,5 @@
+import echoVerse2026Records from "./echoverse2026.js";
+
 const APPS_SCRIPT_URL =
   "https://script.google.com/macros/s/AKfycbxUkvyfsL0QZ7IBhNNLFeEgbzvWhUvQhaK3TsUvbcSXHZgn5IF5xX0wol6xvx7RZ6uF/exec";
 
@@ -22,6 +24,31 @@ const getPublicCertificate = (certificate) => {
       (field) =>
         certificate[field] !== undefined && certificate[field] !== null,
     ).map((field) => [field, certificate[field]]),
+  );
+};
+
+const normalizeText = (value) =>
+  String(value || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ");
+
+const findEchoVerseFallback = ({ action, event, email, credentialId }) => {
+  if (action === "verify") {
+    return echoVerse2026Records.find(
+      (certificate) =>
+        normalizeText(certificate["Credential ID"]) ===
+        normalizeText(credentialId),
+    );
+  }
+
+  if (normalizeText(event) !== "echoverse 2026") {
+    return null;
+  }
+
+  return echoVerse2026Records.find(
+    (certificate) =>
+      normalizeText(certificate.Email) === normalizeText(email),
   );
 };
 
@@ -111,6 +138,28 @@ export default async function handler(req, res) {
     }
 
     if (!data.found) {
+      const fallback = findEchoVerseFallback({
+        action,
+        event,
+        email,
+        credentialId,
+      });
+
+      if (fallback) {
+        const certificate = getPublicCertificate({
+          ...fallback,
+          "Certificate URL": `https://www.echoengineers.in/certificate/${fallback["Credential ID"]}`,
+        });
+
+        if (certificate) {
+          return res.status(200).json({
+            success: true,
+            found: true,
+            certificate,
+          });
+        }
+      }
+
       return res.status(200).json({
         success: true,
         found: false,
