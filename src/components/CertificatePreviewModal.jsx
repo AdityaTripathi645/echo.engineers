@@ -57,9 +57,12 @@ const CERTIFICATE_LAYOUTS = {
   },
 
   echoVerseJudge: {
-    nameY: 406,
+    nameY: 382,
     nameFontSize: 48,
     nameMaxWidth: 0.54,
+    detailsY: 432,
+    detailsFontSize: 22,
+    detailsMaxWidth: 0.68,
     credentialX: 1290,
     credentialY: 880,
     credentialWidth: 250,
@@ -506,6 +509,24 @@ export default function CertificatePreviewModal({
             layout.nameY,
             W * layout.nameMaxWidth,
           );
+
+          if (templateKey === "echoVerseJudge" && judgeDetails) {
+            let fontSize = layout.detailsFontSize;
+            const maxWidth = W * layout.detailsMaxWidth;
+
+            ctx.fillStyle = "#444444";
+            ctx.font = `italic ${fontSize}px Arial, sans-serif`;
+
+            while (
+              ctx.measureText(judgeDetails).width > maxWidth &&
+              fontSize > 14
+            ) {
+              fontSize -= 1;
+              ctx.font = `italic ${fontSize}px Arial, sans-serif`;
+            }
+
+            ctx.fillText(judgeDetails, W / 2, layout.detailsY, maxWidth);
+          }
         } else if (
           templateKey === "judge"
         ) {

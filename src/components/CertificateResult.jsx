@@ -53,6 +53,7 @@ export default function CertificateResult({ certificate }) {
   const credId = certificate["Credential ID"];
   const credUrl = `${baseUrl}/certificate/${credId}`;
   const linkedinText = `${certificate.Event} | Echo Engineers\nCredential ID: ${credId}\n${credUrl}`;
+  const linkedinShareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(credUrl)}`;
 
   return (
     <>
@@ -193,6 +194,14 @@ export default function CertificateResult({ certificate }) {
             </div>
             <div className="flex gap-2">
               <CopyButton text={linkedinText} label="Copy All Details" />
+              <button
+                onClick={() =>
+                  window.open(linkedinShareUrl, "_blank", "noopener,noreferrer")
+                }
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0077b5] text-white text-xs font-medium hover:bg-[#005885] transition"
+              >
+                📝 Share Post
+              </button>
               <button
                 onClick={() => {
                   const issueDate = certificate["Issue Date"] || "";
