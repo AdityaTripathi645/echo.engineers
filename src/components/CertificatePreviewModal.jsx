@@ -15,63 +15,58 @@ import echoVerseParticipationImg from "../assets/hackverse2026/Participation.png
 import echoVerseTop3Img from "../assets/hackverse2026/Top3.png";
 import echoVerseVolunteerImg from "../assets/hackverse2026/Volenteer.png";
 
-// All positions use a common reference size of 1400 x 990.
+// Legacy layouts use 1400 x 990; EchoVerse layouts use their native 1536 x 1024.
 const CERTIFICATE_LAYOUTS = {
   echoVerseParticipation: {
-    nameY: 455,
-    nameFontSize: 58,
-    nameMaxWidth: 0.68,
-    underlineY: 470,
-    underlinePadding: 20,
-    dotsY: 476,
-    dotOffset: 30,
-    dotRadius: 3,
-    infoY: 875,
-    infoColumns: [425, 760, 1190],
-    infoWidth: 280,
-    infoFontSize: 20,
+    nameY: 375,
+    nameFontSize: 54,
+    nameMaxWidth: 0.72,
+    credentialX: 1200,
+    credentialY: 780,
+    credentialWidth: 260,
+    credentialFontSize: 22,
+    qrX: 1390,
+    qrY: 440,
+    qrSize: 110,
   },
 
   echoVerseTop3: {
-    nameY: 420,
-    nameFontSize: 58,
+    nameY: 478,
+    nameFontSize: 54,
     nameMaxWidth: 0.68,
-    underlineY: 438,
-    underlinePadding: 20,
-    dotsY: 444,
-    dotOffset: 30,
-    dotRadius: 3,
-    infoY: 875,
-    infoColumns: [425, 760, 1190],
-    infoWidth: 280,
-    infoFontSize: 20,
+    credentialX: 1235,
+    credentialY: 875,
+    credentialWidth: 250,
+    credentialFontSize: 22,
+    qrX: 1390,
+    qrY: 445,
+    qrSize: 110,
   },
 
   echoVerseVolunteer: {
-    nameY: 470,
-    nameFontSize: 58,
-    nameMaxWidth: 0.68,
-    underlineY: 488,
-    underlinePadding: 20,
-    dotsY: 494,
-    dotOffset: 30,
-    dotRadius: 3,
-    infoY: 875,
-    infoColumns: [425, 760, 1190],
-    infoWidth: 280,
-    infoFontSize: 20,
+    nameY: 552,
+    nameFontSize: 52,
+    nameMaxWidth: 0.7,
+    credentialX: 1290,
+    credentialY: 922,
+    credentialWidth: 250,
+    credentialFontSize: 22,
+    qrX: 1390,
+    qrY: 470,
+    qrSize: 110,
   },
 
   echoVerseJudge: {
-    nameY: 690,
+    nameY: 406,
     nameFontSize: 48,
-    nameMaxWidth: 0.38,
-    detailsY: 735,
-    detailsFontSize: 20,
-    infoY: 875,
-    infoColumns: [425, 760, 1190],
-    infoWidth: 280,
-    infoFontSize: 20,
+    nameMaxWidth: 0.54,
+    credentialX: 1290,
+    credentialY: 880,
+    credentialWidth: 250,
+    credentialFontSize: 22,
+    qrX: 150,
+    qrY: 495,
+    qrSize: 110,
   },
 
   winner: {
@@ -394,6 +389,7 @@ export default function CertificatePreviewModal({
 
         const templateKey = getTemplateKey();
         const layout = CERTIFICATE_LAYOUTS[templateKey];
+        const isEchoVerseTemplate = templateKey.startsWith("echoVerse");
 
         const loadImage = (src) =>
           new Promise((resolve, reject) => {
@@ -501,9 +497,17 @@ export default function CertificatePreviewModal({
         ctx.textBaseline = "middle";
         ctx.fillStyle = "#0d3b6e";
 
-        if (
-          templateKey === "judge" ||
-          templateKey === "echoVerseJudge"
+        if (isEchoVerseTemplate) {
+          ctx.fillStyle = "#111111";
+          ctx.font = `bold ${layout.nameFontSize}px Georgia, serif`;
+          ctx.fillText(
+            participantName,
+            W / 2,
+            layout.nameY,
+            W * layout.nameMaxWidth,
+          );
+        } else if (
+          templateKey === "judge"
         ) {
           // Judge name: smaller, lighter italic font.
           drawJudgeText(
@@ -583,28 +587,38 @@ export default function CertificatePreviewModal({
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
 
-        const values = templateKey.startsWith("echoVerse")
-          ? ["", issueDate, credentialId]
-          : [credentialId, issueDate, eventName];
-
-        layout.infoColumns.forEach((columnX, index) => {
+        if (isEchoVerseTemplate) {
           drawFittedText(
-            values[index],
-            columnX * scaleX,
-            layout.infoY * scaleY,
-            layout.infoWidth * scaleX,
-            layout.infoFontSize * scaleY,
-            12,
+            credentialId,
+            layout.credentialX,
+            layout.credentialY,
+            layout.credentialWidth,
+            layout.credentialFontSize,
           );
-        });
+        } else {
+          const values = [credentialId, issueDate, eventName];
+
+          layout.infoColumns.forEach((columnX, index) => {
+            drawFittedText(
+              values[index],
+              columnX * scaleX,
+              layout.infoY * scaleY,
+              layout.infoWidth * scaleX,
+              layout.infoFontSize * scaleY,
+              12,
+            );
+          });
+        }
 
         // ---------------------------------
         // QR CODE
         // ---------------------------------
 
-        if (credUrl && !templateKey.startsWith("echoVerse")) {
+        if (credUrl) {
           const qrDataUrl = await QRCode.toDataURL(credUrl, {
-            width: 160,
+            width: isEchoVerseTemplate
+              ? layout.qrSize
+              : 160,
             margin: 1,
             color: {
               dark: "#0d3b6e",
@@ -618,10 +632,18 @@ export default function CertificatePreviewModal({
 
           ctx.drawImage(
             qrImage,
-            layout.qrX * scaleX,
-            layout.qrY * scaleY,
-            layout.qrSize * scaleX,
-            layout.qrSize * scaleY,
+            isEchoVerseTemplate
+              ? layout.qrX
+              : layout.qrX * scaleX,
+            isEchoVerseTemplate
+              ? layout.qrY
+              : layout.qrY * scaleY,
+            isEchoVerseTemplate
+              ? layout.qrSize
+              : layout.qrSize * scaleX,
+            isEchoVerseTemplate
+              ? layout.qrSize
+              : layout.qrSize * scaleY,
           );
         }
 
