@@ -57,12 +57,13 @@ const CERTIFICATE_LAYOUTS = {
   },
 
   echoVerseJudge: {
-    nameY: 382,
+    textCenterX: 0.616,
+    nameY: 402,
     nameFontSize: 48,
-    nameMaxWidth: 0.54,
-    detailsY: 432,
-    detailsFontSize: 22,
-    detailsMaxWidth: 0.68,
+    nameMaxWidth: 0.5,
+    detailsY: 442,
+    detailsFontSize: 18,
+    detailsMaxWidth: 0.5,
     credentialX: 1290,
     credentialY: 880,
     credentialWidth: 250,
@@ -431,7 +432,7 @@ export default function CertificatePreviewModal({
         const judgeDetails = [designation, affiliation]
           .map((value) => String(value || "").trim())
           .filter(Boolean)
-          .join(" @ ");
+          .join(" · ");
 
         const eventName = getValue("Event", "event") || "Event Name";
 
@@ -501,11 +502,16 @@ export default function CertificatePreviewModal({
         ctx.fillStyle = "#0d3b6e";
 
         if (isEchoVerseTemplate) {
+          const textCenterX =
+            templateKey === "echoVerseJudge"
+              ? W * layout.textCenterX
+              : W / 2;
+
           ctx.fillStyle = "#111111";
           ctx.font = `bold ${layout.nameFontSize}px Georgia, serif`;
           ctx.fillText(
             participantName,
-            W / 2,
+            textCenterX,
             layout.nameY,
             W * layout.nameMaxWidth,
           );
@@ -515,17 +521,17 @@ export default function CertificatePreviewModal({
             const maxWidth = W * layout.detailsMaxWidth;
 
             ctx.fillStyle = "#444444";
-            ctx.font = `italic ${fontSize}px Arial, sans-serif`;
+            ctx.font = `${fontSize}px Arial, sans-serif`;
 
             while (
               ctx.measureText(judgeDetails).width > maxWidth &&
-              fontSize > 14
+              fontSize > 12
             ) {
               fontSize -= 1;
-              ctx.font = `italic ${fontSize}px Arial, sans-serif`;
+              ctx.font = `${fontSize}px Arial, sans-serif`;
             }
 
-            ctx.fillText(judgeDetails, W / 2, layout.detailsY, maxWidth);
+            ctx.fillText(judgeDetails, textCenterX, layout.detailsY, maxWidth);
           }
         } else if (
           templateKey === "judge"

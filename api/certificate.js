@@ -14,17 +14,28 @@ const PUBLIC_CERTIFICATE_FIELDS = [
   "Affiliation",
 ];
 
+const getCertificateValue = (certificate, field) => {
+  const matchingKey = Object.keys(certificate).find(
+    (key) => key.trim().toLowerCase() === field.toLowerCase(),
+  );
+
+  return matchingKey ? certificate[matchingKey] : undefined;
+};
+
 const getPublicCertificate = (certificate) => {
   if (!certificate || typeof certificate !== "object" || Array.isArray(certificate)) {
     return null;
   }
 
-  return Object.fromEntries(
-    PUBLIC_CERTIFICATE_FIELDS.filter(
-      (field) =>
-        certificate[field] !== undefined && certificate[field] !== null,
-    ).map((field) => [field, certificate[field]]),
-  );
+  return PUBLIC_CERTIFICATE_FIELDS.reduce((publicCertificate, field) => {
+    const value = getCertificateValue(certificate, field);
+
+    if (value !== undefined && value !== null) {
+      publicCertificate[field] = value;
+    }
+
+    return publicCertificate;
+  }, {});
 };
 
 const normalizeText = (value) =>
@@ -53,26 +64,30 @@ const findEchoVerseFallback = ({ action, event, email, credentialId }) => {
 };
 
 const mergeEchoVerseJudgeDetails = (certificate) => {
-  if (
-    !certificate ||
-    normalizeText(certificate.Event) !== "echoverse 2026" ||
-    !normalizeText(certificate["Certificate Type"]).includes("judge")
-  ) {
-    return certificate;
-  }
+  if (!certificate || typeof certificate !== "object") return certificate;
 
   const fallback = echoVerse2026Records.find(
     (record) =>
       normalizeText(record["Credential ID"]) ===
-      normalizeText(certificate["Credential ID"]),
+      normalizeText(getCertificateValue(certificate, "Credential ID")),
   );
 
-  if (!fallback) return certificate;
+  if (
+    !fallback ||
+    !normalizeText(fallback.Event).includes("echoverse 2026") ||
+    !normalizeText(fallback["Certificate Type"]).includes("judge")
+  ) {
+    return certificate;
+  }
 
   return {
     ...certificate,
-    Designation: fallback.Designation,
-    Affiliation: fallback.Affiliation,
+    Designation:
+      String(getCertificateValue(certificate, "Designation") || "").trim() ||
+      fallback.Designation,
+    Affiliation:
+      String(getCertificateValue(certificate, "Affiliation") || "").trim() ||
+      fallback.Affiliation,
   };
 };
 
