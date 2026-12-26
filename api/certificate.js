@@ -52,6 +52,30 @@ const findEchoVerseFallback = ({ action, event, email, credentialId }) => {
   );
 };
 
+const mergeEchoVerseJudgeDetails = (certificate) => {
+  if (
+    !certificate ||
+    normalizeText(certificate.Event) !== "echoverse 2026" ||
+    !normalizeText(certificate["Certificate Type"]).includes("judge")
+  ) {
+    return certificate;
+  }
+
+  const fallback = echoVerse2026Records.find(
+    (record) =>
+      normalizeText(record["Credential ID"]) ===
+      normalizeText(certificate["Credential ID"]),
+  );
+
+  if (!fallback) return certificate;
+
+  return {
+    ...certificate,
+    Designation: fallback.Designation,
+    Affiliation: fallback.Affiliation,
+  };
+};
+
 const serviceUnavailable = (res) =>
   res.status(502).json({
     success: false,
@@ -167,7 +191,9 @@ export default async function handler(req, res) {
       });
     }
 
-    const certificate = getPublicCertificate(data.certificate);
+    const certificate = getPublicCertificate(
+      mergeEchoVerseJudgeDetails(data.certificate),
+    );
 
     if (!certificate) {
       console.error("Certificate Apps Script omitted the certificate record", {
